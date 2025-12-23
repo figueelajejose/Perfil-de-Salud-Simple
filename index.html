@@ -1,0 +1,125 @@
+<<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil de Salud Simple</title>
+    <!-- Tailwind CSS para estilos básicos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <div class="max-w-md w-full bg-white rounded-lg shadow-lg p-6">
+        <!-- Encabezado simple -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Registro de Salud</h1>
+            <p class="text-gray-500 mb-4">Calculadora de datos personales</p>
+            
+            <button onclick="solicitarDatos()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition duration-200">
+                Ingresar Datos
+            </button>
+        </div>
+
+        <!-- Tarjeta de Resultados (Oculta inicialmente) -->
+        <div id="resultCard" class="hidden border-t pt-6 border-gray-200">
+            
+            <!-- Icono y Saludo -->
+            <div class="text-center mb-6">
+                <div id="genderIconContainer" class="flex justify-center mb-2">
+                    <!-- Icono se inserta aquí -->
+                </div>
+                <h2 id="greetingName" class="text-xl font-bold text-gray-800">Hola, Usuario</h2>
+                <p id="displayDob" class="text-sm text-gray-500">Fecha de Nacimiento: --/--/----</p>
+            </div>
+
+            <!-- Datos -->
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Peso -->
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200 text-center">
+                        <p class="text-xs text-gray-500 uppercase">Peso (Libras)</p>
+                        <p class="text-lg font-bold text-gray-800"><span id="displayWeight">0</span> lbs</p>
+                    </div>
+
+                    <!-- Estatura -->
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200 text-center">
+                        <p class="text-xs text-gray-500 uppercase">Estatura (cm)</p>
+                        <p class="text-lg font-bold text-gray-800"><span id="displayHeight">0</span> cm</p>
+                    </div>
+                </div>
+
+                <!-- Tipo de Sangre -->
+                <div class="bg-red-50 p-3 rounded border border-red-100 flex justify-between items-center px-4">
+                    <span class="text-sm font-bold text-red-800">Tipo de Sangre</span>
+                    <span id="displayBlood" class="text-lg font-bold text-red-600">--</span>
+                </div>
+
+                <!-- Sexo Texto -->
+                <div class="text-center text-sm text-gray-500">
+                    Sexo registrado: <span id="displaySexText" class="font-medium text-gray-700">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function solicitarDatos() {
+            // 1. Solicitar datos usando prompt
+            const nombre = prompt("Ingresa tu nombre completo:");
+            if (!nombre) return; 
+
+            const fechaNacimiento = prompt("Fecha de nacimiento (Ej: 15/05/1990):");
+            
+            let sexoInput = prompt("Sexo (M para Masculino, F para Femenino):");
+            if(sexoInput) sexoInput = sexoInput.toLowerCase().trim();
+
+            const tipoSangre = prompt("Tipo de sangre (Ej: O+):");
+            
+            const estaturaPulgadasStr = prompt("Estatura en PULGADAS:");
+            const pesoKgStr = prompt("Peso en KILOGRAMOS:");
+
+            // 2. Procesar datos (Conversiones)
+            const estaturaPulgadas = parseFloat(estaturaPulgadasStr);
+            const pesoKg = parseFloat(pesoKgStr);
+
+            if (isNaN(estaturaPulgadas) || isNaN(pesoKg)) {
+                alert("Por favor ingresa números válidos.");
+                return;
+            }
+
+            // Fórmulas
+            const estaturaCm = (estaturaPulgadas * 2.54).toFixed(2);
+            const pesoLibras = (pesoKg * 2.20462).toFixed(2);
+
+            // 3. Determinar gráfico
+            let iconoSexo = '';
+            let textoSexo = '';
+
+            if (sexoInput === 'm' || sexoInput === 'masculino' || sexoInput === 'hombre') {
+                iconoSexo = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>`;
+                textoSexo = 'Masculino';
+            } else if (sexoInput === 'f' || sexoInput === 'femenino' || sexoInput === 'mujer') {
+                iconoSexo = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-pink-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>`;
+                textoSexo = 'Femenino';
+            } else {
+                iconoSexo = `<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd" /></svg>`;
+                textoSexo = sexoInput || 'No especificado';
+            }
+
+            // 4. Actualizar HTML
+            document.getElementById('greetingName').innerText = `¡Hola, ${nombre}!`;
+            document.getElementById('displayDob').innerText = `Nacimiento: ${fechaNacimiento}`;
+            
+            document.getElementById('genderIconContainer').innerHTML = iconoSexo;
+            document.getElementById('displaySexText').innerText = textoSexo;
+            
+            document.getElementById('displayWeight').innerText = pesoLibras;
+            document.getElementById('displayHeight').innerText = estaturaCm;
+            document.getElementById('displayBlood').innerText = tipoSangre;
+
+            // 5. Mostrar tarjeta
+            document.getElementById('resultCard').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
